@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hallenbelegung Reitschule</title>
+<style>
+:root{
+  --bg:#f2f4ee;--surface:#fff;--ink:#1c2b21;--muted:#46564b;--line:#b9c4b8;--brand:#1f4d33;--brand-ink:#fff;
+  --free-bg:#dff1e1;--free-ink:#0f4a22;--one-bg:#fff0c9;--one-ink:#5a3d00;--full-bg:#f9dcd8;--full-ink:#7a1710;--focus:#0b57d0;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#121a15;--surface:#1b261f;--ink:#eef3ec;--muted:#b4c2b6;--line:#41524a;--brand:#8fd3a4;--brand-ink:#0c1f13;
+  --free-bg:#1d3a27;--free-ink:#bdf0c9;--one-bg:#3d3112;--one-ink:#ffe3a0;--full-bg:#4a1f1b;--full-ink:#ffc9c2;--focus:#8ab4ff}}
+html{scroll-padding-top:env(safe-area-inset-top,0px);font-size:112.5%}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+main{max-width:42rem;margin:0 auto;padding:1rem}
+h1{font-size:1.6rem;margin:.5rem 0 .25rem}
+h2{font-size:1.25rem;margin:1.5rem 0 .5rem}
+p{margin:.25rem 0}
+.muted{color:var(--muted)}
+button,input,select{font:inherit;color:inherit}
+button{min-height:48px;min-width:48px;padding:.5rem 1rem;border-radius:10px;border:2px solid var(--brand);background:var(--surface);cursor:pointer;font-weight:600}
+button.primary{background:var(--brand);color:var(--brand-ink)}
+button.danger{border-color:var(--full-ink);color:var(--full-ink)}
+input,select{min-height:48px;width:100%;padding:.4rem .6rem;border-radius:10px;border:2px solid var(--line);background:var(--surface)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+label{display:block;font-weight:600;margin-bottom:.25rem}
+.bar{display:flex;gap:.5rem;align-items:center;justify-content:space-between;margin:1rem 0}
+.bar h2{margin:0;text-align:center;flex:1;font-size:1.15rem}
+.legend{display:grid;gap:.4rem;padding:0;list-style:none;margin:.5rem 0 0}
+.slot{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:1rem;margin:.75rem 0}
+.slot header{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;align-items:baseline}
+.time{font-size:1.3rem;font-weight:700}
+.badge{display:inline-flex;gap:.4rem;align-items:center;padding:.25rem .7rem;border-radius:999px;font-weight:700;font-size:.95rem}
+.s3{background:var(--free-bg);color:var(--free-ink)}
+.s1{background:var(--one-bg);color:var(--one-ink)}
+.s2{background:var(--full-bg);color:var(--full-ink)}
+.slot.s3{border-left:10px solid var(--free-ink)}.slot.s1{border-left:10px solid var(--one-ink)}.slot.s2{border-left:10px solid var(--full-ink)}
+.slot{background:var(--surface);color:var(--ink)}
+.entries{list-style:none;padding:0;margin:.6rem 0}
+.entries li{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.4rem 0;border-top:1px solid var(--line)}
+.row{display:grid;gap:.75rem;grid-template-columns:1fr 1fr}
+.row .full{grid-column:1/-1}
+form{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:1rem}
+#msg{min-height:3rem;margin:.75rem 0;padding:.6rem .8rem;border-radius:10px;font-weight:600}
+#msg.ok{background:var(--free-bg);color:var(--free-ink)}#msg.err{background:var(--full-bg);color:var(--full-ink)}
+.top{display:flex;justify-content:space-between;gap:.5rem;align-items:center}
+.top button{min-height:44px}
+footer{margin:2rem 0 1rem;font-size:.9rem;color:var(--muted)}
+.skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:1rem;background:var(--surface);padding:.5rem;z-index:5}
+.views{display:flex;gap:.5rem;margin-top:1rem}.views button{flex:1}.views [aria-pressed="true"]{background:var(--brand);color:var(--brand-ink)}
+.wday{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:.5rem 1rem;margin:.6rem 0}.wday h3{margin:.25rem 0;font-size:1.1rem}.wday h3 button{width:100%;text-align:left}.wday li{flex-wrap:wrap}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.mh{text-align:center;font-weight:700;padding:.25rem 0}.mday{min-width:0;min-height:60px;padding:2px;display:flex;flex-direction:column;align-items:center;font-size:.95rem}.mday.now{border-width:4px}.mday span{font-size:.8rem}
+@media (max-width:30rem){.row{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#form">Zum Eintragen springen</a>
+<main>
+  <div class="top">
+    <h1>Hallenbelegung</h1>
+    <button id="adminBtn" type="button" aria-expanded="false" aria-controls="adminBox">Stallleitung anmelden</button>
+  </div>
+  <p id="adminState" class="badge s3" role="status" hidden><span aria-hidden="true">✔</span> Du bist als Stallleitung angemeldet</p>
+  <p class="muted">Sieh, wann die Halle frei ist, und trag dich mit Uhrzeit und Dauer ein.</p>
+
+  <ul class="legend" aria-label="Erklärung der Status">
+    <li><span class="badge s3"><span aria-hidden="true">✔</span> Frei</span> bis zu 2 Personen</li>
+    <li><span class="badge s1"><span aria-hidden="true">◐</span> Belegt, 1 Person darf dazu</span></li>
+    <li><span class="badge s2"><span aria-hidden="true">✖</span> Belegt, niemand darf dazu</span></li>
+  </ul>
+
+  <section id="adminBox" hidden aria-label="Stallleitung">
+    <h2>Stallleitung</h2>
+    <form id="pinForm">
+      <label for="pin">PIN</label>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off">
+      <p style="margin-top:.75rem"><button class="primary" type="submit">Anmelden</button></p>
+    </form>
+    <form id="slotForm" hidden>
+      <p><strong>Zeitfenster hinzufügen</strong></p>
+      <div class="row">
+        <div><label for="sStart">Von</label><input id="sStart" type="time" step="900" value="09:00" required></div>
+        <div><label for="sEnd">Bis</label><input id="sEnd" type="time" step="900" value="10:00" required></div>
+        <div class="full"><label for="sStatus">Status</label>
+          <select id="sStatus"><option value="3">Frei (bis zu 2 Personen)</option><option value="1">Belegt, 1 Person darf dazu</option><option value="2">Belegt, niemand darf dazu</option></select></div>
+        <div><label for="sRep">Wiederholen</label><select id="sRep"><option value="0">Nicht wiederholen</option><option value="1">Jeden Tag</option><option value="7">Jede Woche</option></select></div>
+        <div><label for="sUntil">Wiederholen bis</label><input id="sUntil" type="date"></div>
+        <p class="muted full">Das Zeitfenster startet am oben gewählten Tag. Wiederkehrend geht nur bei „Belegt“, nicht bei „Frei“.</p>
+      </div>
+      <p style="margin-top:.75rem"><button class="primary" type="submit">Zeitfenster speichern</button></p>
+    </form>
+  </section>
+
+  <div class="views" role="group" aria-label="Ansicht"><button type="button" data-view="day" aria-pressed="true">Tag</button><button type="button" data-view="week" aria-pressed="false">Woche</button><button type="button" data-view="month" aria-pressed="false">Monat</button></div>
+  <div class="bar">
+    <button id="prev" type="button" aria-label="Zurück">‹</button>
+    <h2 id="dayTitle" aria-live="polite"></h2>
+    <button id="next" type="button" aria-label="Weiter">›</button>
+  </div>
+
+  <section aria-labelledby="dayTitle"><div id="slots"></div><div id="weekBox" hidden></div><div id="monthBox" hidden></div></section>
+
+  <h2 id="formTitle">Eintragen</h2>
+  <form id="form" novalidate>
+    <div class="row">
+      <div class="full"><label for="name">Dein Name</label><input id="name" autocomplete="given-name" required></div>
+      <div><label for="start">Startzeit</label><input id="start" type="time" step="900" required></div>
+      <div><label for="dur">Dauer</label>
+        <select id="dur"><option value="15">15 Minuten</option><option value="30" selected>30 Minuten</option><option value="45">45 Minuten</option><option value="60">1 Stunde</option><option value="90">1,5 Stunden</option><option value="120">2 Stunden</option></select></div>
+    </div>
+    <p style="margin-top:.75rem"><button class="primary" type="submit">Eintragen</button></p>
+  </form>
+  <div id="msg" role="status" aria-live="polite"></div>
+
+  <footer>Alle sehen denselben Stand, Änderungen erscheinen sofort bei allen.</footer>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getFirestore, collection, doc, runTransaction, onSnapshot, query, where, documentId, getDocs, writeBatch } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDLwaQl6XJMSZIbS2lpvg6vY15izOmxSWE",
+  authDomain: "hallenplan-rs-sandkrug.firebaseapp.com",
+  projectId: "hallenplan-rs-sandkrug",
+  storageBucket: "hallenplan-rs-sandkrug.firebasestorage.app",
+  messagingSenderId: "739190888252",
+  appId: "1:739190888252:web:6754c972ba0a9259493039"
+};
+const db = getFirestore(initializeApp(firebaseConfig));
+
+// PIN der Stallleitung: hier ändern
+const ADMIN_PIN = "1234";
+
+const CAP={3:2,1:1,2:0};
+const LABEL={3:["✔","Frei"],1:["◐","Belegt, 1 Person darf dazu"],2:["✖","Belegt, niemand darf dazu"]};
+const $=id=>document.getElementById(id);
+let data={}, mine=[], admin=false, view="day", unsub=null, loading=true;
+let day=new Date();day.setHours(12,0,0,0);
+try{mine=JSON.parse(localStorage.getItem("hb-mine")||"[]")}catch(e){}
+function saveMine(){try{localStorage.setItem("hb-mine",JSON.stringify(mine.slice(-200)))}catch(e){}}
+function key(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function toMin(t){const p=t.split(":");return +p[0]*60+ +p[1]}
+function fmt(m){return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
+function esc(s){const d=document.createElement("div");d.textContent=s;return d.innerHTML}
+function say(t,ok){const m=$("msg");m.textContent=t;m.className=ok?"ok":"err"}
+function get(dt){return data[key(dt||day)]||{slots:[],entries:[]}}
+function slotAt(d,t){return d.slots.find(s=>t>=s.s&&t<s.e)}
+function count(d,t){return d.entries.filter(x=>t>=x.s&&t<x.e).length}
+function bySt(a,b){return a.s-b.s}
+function fail(){say("Das hat nicht geklappt. Bitte prüfe die Internetverbindung und versuche es noch einmal.",false)}
+
+function range(){
+  if(view==="day")return [key(day),key(day)];
+  if(view==="week"){const m=new Date(day);m.setDate(m.getDate()-(m.getDay()+6)%7);const e=new Date(m);e.setDate(e.getDate()+6);return [key(m),key(e)]}
+  return [key(new Date(day.getFullYear(),day.getMonth(),1,12)),key(new Date(day.getFullYear(),day.getMonth()+1,0,12))];
+}
+function rangeQuery(a,b){return query(collection(db,"tage"),where(documentId(),">=",a),where(documentId(),"<=",b))}
+function listen(){
+  if(unsub)unsub();
+  loading=true;const r=range();
+  unsub=onSnapshot(rangeQuery(r[0],r[1]),snap=>{
+    Object.keys(data).forEach(k=>{if(k>=r[0]&&k<=r[1])delete data[k]});
+    snap.forEach(d=>{const v=d.data();data[d.id]={slots:v.slots||[],entries:v.entries||[]}});
+    loading=false;render();
+  },()=>{loading=false;say("Keine Verbindung zur Datenbank. Bitte lade die Seite neu.",false)});
+  render();
+}
+function nav(){listen()}
+
+async function mutate(k,fn){
+  return runTransaction(db,async tx=>{
+    const ref=doc(db,"tage",k),snap=await tx.get(ref);
+    const d=snap.exists()?snap.data():{slots:[],entries:[]};
+    d.slots=d.slots||[];d.entries=d.entries||[];
+    const err=fn(d);if(err)return err;
+    tx.set(ref,{slots:d.slots,entries:d.entries});return null;
+  });
+}
+
+function render(){
+  $("slots").hidden=view!=="day";$("weekBox").hidden=view!=="week";$("monthBox").hidden=view!=="month";
+  $("formTitle").hidden=$("form").hidden=view!=="day";
+  document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===view)));
+  if(view==="day"){$("dayTitle").textContent=day.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});renderDay()}
+  else if(view==="week")renderWeek();else renderMonth();
+}
+function renderWeek(){
+  const m=new Date(day);m.setDate(m.getDate()-(m.getDay()+6)%7);const e=new Date(m);e.setDate(e.getDate()+6);
+  const f={day:"numeric",month:"numeric"};
+  $("dayTitle").textContent="Woche "+m.toLocaleDateString("de-DE",f)+" – "+e.toLocaleDateString("de-DE",f);
+  let h="";
+  for(let i=0;i<7;i++){const dt=new Date(m);dt.setDate(m.getDate()+i);const d=get(dt);
+    h+='<article class="wday"><h3><button type="button" data-go="'+key(dt)+'">'+dt.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"numeric"})+'</button></h3>';
+    if(!d.slots.length)h+='<p class="muted">Keine Zeitfenster</p>';
+    else h+='<ul class="entries">'+d.slots.slice().sort(bySt).map(s=>{const L=LABEL[s.st],n=d.entries.filter(x=>x.s<s.e&&x.e>s.s).length;
+      return '<li><span>'+fmt(s.s)+' – '+fmt(s.e)+' Uhr</span><span class="badge s'+s.st+'"><span aria-hidden="true">'+L[0]+'</span> '+L[1]+'</span><span>'+n+(n===1?' Eintrag':' Einträge')+'</span></li>'}).join("")+'</ul>';
+    h+='</article>'}
+  $("weekBox").innerHTML=h;
+}
+function renderMonth(){
+  const y=day.getFullYear(),mo=day.getMonth(),first=new Date(y,mo,1,12),last=new Date(y,mo+1,0,12);
+  $("dayTitle").textContent=first.toLocaleDateString("de-DE",{month:"long",year:"numeric"});
+  let h='<div class="mgrid" role="group" aria-label="Monatsübersicht">';
+  ["Mo","Di","Mi","Do","Fr","Sa","So"].forEach(w=>{h+='<div class="mh" aria-hidden="true">'+w+'</div>'});
+  for(let i=0;i<(first.getDay()+6)%7;i++)h+='<div></div>';
+  for(let n=1;n<=last.getDate();n++){const dt=new Date(y,mo,n,12),d=get(dt),c={1:0,2:0,3:0};d.slots.forEach(s=>{c[s.st]++});
+    const sy=(c[3]?"✔":"")+(c[1]?"◐":"")+(c[2]?"✖":"");
+    const al=dt.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})+": "+(d.slots.length?c[3]+" frei, "+c[1]+" belegt mit 1 Person möglich, "+c[2]+" belegt und gesperrt":"keine Zeitfenster");
+    h+='<button type="button" class="mday'+(key(dt)===key(new Date())?' now':'')+'" data-go="'+key(dt)+'" aria-label="'+al+'"><b>'+n+'</b><span aria-hidden="true">'+sy+'</span></button>'}
+  $("monthBox").innerHTML=h+'</div><p class="muted">✔ frei, ◐ 1 Person darf dazu, ✖ gesperrt. Tippe auf einen Tag, um ihn zu öffnen.</p>';
+}
+function renderDay(){
+  const d=get(),box=$("slots");box.innerHTML="";
+  if(loading){box.innerHTML='<p class="muted">Lade Daten …</p>';return}
+  if(!d.slots.length){box.innerHTML='<p class="muted">Für diesen Tag gibt es noch keine Zeitfenster.</p>';return}
+  d.slots.slice().sort(bySt).forEach(s=>{
+    const es=d.entries.filter(x=>x.s<s.e&&x.e>s.s).sort(bySt);
+    let maxNow=0;for(let t=s.s;t<s.e;t+=15)maxNow=Math.max(maxNow,count(d,t));
+    const cap=CAP[s.st],L=LABEL[s.st];
+    const info=cap===0?"Hier kann sich niemand eintragen.":(maxNow>=cap?"Alle Plätze sind zeitweise vergeben.":"Noch Platz für "+(cap-maxNow)+" weitere Person"+(cap-maxNow>1?"en":"")+" gleichzeitig.");
+    const el=document.createElement("article");el.className="slot s"+s.st;
+    el.setAttribute("aria-label",fmt(s.s)+" bis "+fmt(s.e)+" Uhr, "+L[1]);
+    let h='<header><span class="time">'+fmt(s.s)+' – '+fmt(s.e)+' Uhr</span><span class="badge s'+s.st+'"><span aria-hidden="true">'+L[0]+'</span> '+L[1]+'</span></header><p>'+info+(s.rid?' Wiederkehrender Termin.':'')+'</p>';
+    if(es.length){h+='<ul class="entries">'+es.map(x=>{
+      const can=admin||mine.indexOf(x.id)>-1;
+      return '<li><span>'+esc(x.n)+', '+fmt(x.s)+' – '+fmt(x.e)+' Uhr</span>'+(can?'<button class="danger" data-del="'+x.id+'" aria-label="Eintrag von '+esc(x.n)+' löschen">Löschen</button>':'')+'</li>'}).join("")+'</ul>'}
+    else if(cap>0)h+='<p class="muted">Noch niemand eingetragen.</p>';
+    if(cap>0)h+='<button class="primary" data-pick="'+s.s+'">Hier eintragen</button> ';
+    if(admin)h+=s.rid?'<button class="danger" data-rm="'+s.id+'">Nur diesen Termin löschen</button> <button class="danger" data-rmall="'+s.rid+'">Ganze Serie löschen</button>':'<button class="danger" data-rm="'+s.id+'" aria-label="Zeitfenster '+fmt(s.s)+' löschen">Zeitfenster löschen</button>';
+    el.innerHTML=h;box.appendChild(el)});
+}
+
+$("slots").addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;const k=key(day);
+  try{
+    if(b.dataset.pick){$("start").value=fmt(+b.dataset.pick);$("name").focus();return}
+    if(b.dataset.del){if(!confirm("Diesen Eintrag löschen?"))return;
+      await mutate(k,d=>{d.entries=d.entries.filter(x=>x.id!==b.dataset.del)});say("Eintrag gelöscht.",true)}
+    if(b.dataset.rmall){if(!confirm("Alle Termine dieser Serie löschen?"))return;
+      const snap=await getDocs(collection(db,"tage")),batch=writeBatch(db);let n=0;
+      snap.forEach(x=>{const v=x.data(),sl=(v.slots||[]).filter(s=>s.rid!==b.dataset.rmall);if(sl.length!==(v.slots||[]).length){batch.set(x.ref,{slots:sl,entries:v.entries||[]});n++}});
+      if(n)await batch.commit();say("Serie gelöscht.",true);return}
+    if(b.dataset.rm){if(!confirm("Zeitfenster löschen?"))return;
+      await mutate(k,d=>{d.slots=d.slots.filter(x=>x.id!==b.dataset.rm)});say("Zeitfenster gelöscht.",true)}
+  }catch(err){fail()}
+});
+
+$("form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const n=$("name").value.trim();
+  if(!n){say("Bitte gib deinen Namen ein.",false);$("name").focus();return}
+  if(!$("start").value){say("Bitte wähle eine Startzeit.",false);$("start").focus();return}
+  const s=toMin($("start").value),e2=s+ +$("dur").value;
+  if(s%15){say("Bitte wähle eine Startzeit in 15-Minuten-Schritten, zum Beispiel 13:15.",false);return}
+  const id="e"+Date.now()+Math.random().toString(36).slice(2,6);
+  try{
+    const err=await mutate(key(day),d=>{
+      for(let t=s;t<e2;t+=15){
+        const sl=slotAt(d,t);
+        if(!sl)return "Um "+fmt(t)+" Uhr gibt es kein Zeitfenster. Bitte wähle einen anderen Zeitraum.";
+        const cap=CAP[sl.st];
+        if(cap===0)return "Um "+fmt(t)+" Uhr ist die Halle belegt und niemand darf dazu. Bitte wähle eine andere Zeit.";
+        if(count(d,t)>=cap)return "Um "+fmt(t)+" Uhr sind schon "+cap+" Person"+(cap>1?"en":"")+" eingetragen, mehr geht hier nicht.";
+      }
+      d.entries.push({id:id,n:n,s:s,e:e2});return null;
+    });
+    if(err){say(err,false);return}
+    mine.push(id);saveMine();
+    say("Eingetragen: "+n+", "+fmt(s)+" – "+fmt(e2)+" Uhr.",true);
+  }catch(x){fail()}
+});
+
+function step(n){if(view==="day")day.setDate(day.getDate()+n);else if(view==="week")day.setDate(day.getDate()+7*n);else day=new Date(day.getFullYear(),day.getMonth()+n,1,12);nav()}
+$("prev").onclick=()=>step(-1);
+$("next").onclick=()=>step(1);
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]");
+  if(g){day=new Date(g.dataset.go+"T12:00:00");view="day";nav();window.scrollTo(0,0);return}
+  const v=e.target.closest("[data-view]");if(v){view=v.dataset.view;nav()}
+});
+
+function setAdmin(on){admin=on;$("pin").value="";$("pinForm").hidden=on;$("slotForm").hidden=!on;$("adminBox").hidden=!on;$("adminState").hidden=!on;
+  const b=$("adminBtn");b.textContent=on?"Abmelden":"Stallleitung anmelden";b.setAttribute("aria-expanded",String(on));b.classList.toggle("danger",on);render()}
+$("adminBtn").onclick=function(){
+  if(admin){setAdmin(false);say("Du bist abgemeldet.",true);return}
+  const bx=$("adminBox"),o=bx.hidden;bx.hidden=!o;this.setAttribute("aria-expanded",String(o));if(o)$("pin").focus()};
+$("pinForm").addEventListener("submit",e=>{e.preventDefault();
+  if($("pin").value===ADMIN_PIN){setAdmin(true);say("Du bist als Stallleitung angemeldet.",true);$("adminBtn").focus()}
+  else say("Falsche PIN.",false)});
+function repState(){const off=$("sStatus").value==="3";$("sRep").disabled=$("sUntil").disabled=off;if(off)$("sRep").value="0"}
+$("sStatus").addEventListener("change",repState);repState();
+
+$("slotForm").addEventListener("submit",async e=>{e.preventDefault();
+  const s=toMin($("sStart").value),en=toMin($("sEnd").value);
+  if(!(en>s)){say("Das Ende muss nach dem Start liegen.",false);return}
+  const st=+$("sStatus").value,rep=st===3?0:+$("sRep").value,rid=rep?"r"+Date.now():null;
+  let last=new Date(day);
+  if(rep){
+    if(!$("sUntil").value){say("Bitte wähle, bis wann das Zeitfenster wiederholt werden soll.",false);$("sUntil").focus();return}
+    last=new Date($("sUntil").value+"T12:00:00");
+    if(last<day){say("Das Enddatum liegt vor dem Starttag.",false);return}
+    if((last-day)/864e5>366){say("Bitte höchstens ein Jahr im Voraus wiederholen.",false);return}
+  }
+  try{
+    const snap=await getDocs(rangeQuery(key(day),key(last))),ex={};
+    snap.forEach(x=>{ex[x.id]=x.data()});
+    const batch=writeBatch(db);let made=0,skipped=0;
+    for(const dt=new Date(day);dt<=last;dt.setDate(dt.getDate()+(rep||1))){
+      const k=key(dt),v=ex[k]||{slots:[],entries:[]},sl=v.slots||[];
+      if(sl.some(x=>x.s<en&&x.e>s)){skipped++;continue}
+      sl.push({id:"s"+Date.now()+made,s:s,e:en,st:st,rid:rid});
+      batch.set(doc(db,"tage",k),{slots:sl,entries:v.entries||[]});made++;
+    }
+    if(!made){say("Das Zeitfenster überschneidet sich mit einem bestehenden.",false);return}
+    await batch.commit();
+    say(made+" Zeitfenster gespeichert"+(skipped?", "+skipped+" wegen Überschneidung übersprungen":"")+".",true);
+  }catch(x){fail()}
+});
+
+listen();
+</script>
+</body>
+</html>
